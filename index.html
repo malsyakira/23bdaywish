@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Court — A Day for Farras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#F4EFE4; --paper:#FBF8F1; --green:#1C3A2A; --green-deep:#13271C;
+    --court:#2E5A3E; --gold:#B7902F; --gold-lt:#D8B658; --ink:#23241D;
+    --clay:#B0744C; --line:rgba(28,58,42,.20);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--ivory);color:var(--ink);font-family:'Jost',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .serif{font-family:'Cormorant Garamond',serif}
+  .script{font-family:'Pinyon Script',cursive}
+  .label{font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.34em;font-weight:400;font-size:.62rem}
+
+  /* GATE */
+  #gate{position:fixed;inset:0;z-index:50;
+    background:radial-gradient(120% 90% at 50% 0%, #234a35 0%, var(--green) 42%, var(--green-deep) 100%);
+    display:flex;align-items:center;justify-content:center;padding:32px;
+    transition:opacity 1s ease, visibility 1s ease;}
+  #gate.open{opacity:0;visibility:hidden}
+  .plaque{text-align:center;color:var(--ivory);max-width:440px;width:100%;
+    border:1px solid rgba(216,182,88,.45);padding:54px 30px 46px;position:relative;background:rgba(0,0,0,.06)}
+  .plaque:before,.plaque:after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--gold-lt)}
+  .plaque:before{top:8px;left:8px;border-right:0;border-bottom:0}
+  .plaque:after{bottom:8px;right:8px;border-left:0;border-top:0}
+  .crest{width:64px;height:64px;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--gold-lt);border-radius:50%;color:var(--gold-lt)}
+  .crest svg{width:34px;height:34px}
+  .plaque .est{color:var(--gold-lt);margin-bottom:18px}
+  .plaque h1{font-size:clamp(2.6rem,11vw,3.6rem);font-weight:600;line-height:.95;letter-spacing:.01em}
+  .plaque .sub{font-size:1.5rem;color:var(--gold-lt);margin-top:4px}
+  .plaque .invite{margin:24px auto 30px;max-width:300px;font-size:1.18rem;font-weight:300;line-height:1.5;
+    color:rgba(244,239,228,.86);font-family:'Cormorant Garamond',serif;font-style:italic}
+  .enter{appearance:none;border:1px solid var(--gold-lt);background:transparent;color:var(--gold-lt);
+    font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:.72rem;
+    padding:15px 30px;cursor:pointer;border-radius:2px;transition:background .35s ease,color .35s ease,transform .2s ease}
+  .enter:hover,.enter:focus-visible{background:var(--gold-lt);color:var(--green-deep);outline:none}
+  .enter:active{transform:scale(.97)}
+
+  /* PROGRAMME */
+  #programme{opacity:0;transform:translateY(14px);transition:opacity 1s ease .25s, transform 1s ease .25s;
+    max-width:620px;margin:0 auto;padding:0 22px 90px}
+  #programme.show{opacity:1;transform:none}
+  .topbar{text-align:center;padding:46px 0 8px}
+  .topbar .club{color:var(--green)}
+  .topbar .crest-sm{width:40px;height:40px;margin:0 auto 16px;color:var(--gold);
+    display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%}
+  .topbar .crest-sm svg{width:22px;height:22px}
+  .hero{text-align:center;margin:14px 0 6px}
+  .hero .greet{color:var(--clay)}
+  .hero h2{font-size:clamp(2.7rem,12vw,4rem);font-weight:600;color:var(--green);line-height:.96;margin-top:4px}
+  .hero .name{font-size:clamp(3.6rem,18vw,5.4rem);color:var(--green);font-weight:700;line-height:.9;display:block}
+
+  .board{margin:30px auto 8px;max-width:330px;background:var(--green);color:var(--ivory);
+    border:1px solid var(--green-deep);box-shadow:0 14px 30px rgba(19,39,28,.22)}
+  .board .row{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid rgba(244,239,228,.14)}
+  .board .row:last-child{border-bottom:0}
+  .board .pl{font-family:'Cormorant Garamond',serif;font-size:1.4rem;letter-spacing:.04em}
+  .board .pl .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--clay);margin-right:10px;vertical-align:middle}
+  .board .score{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--gold-lt);font-weight:600}
+  .board .cap{text-align:center;background:var(--green-deep);color:var(--gold-lt);padding:8px;font-size:.56rem;letter-spacing:.3em}
+
+  .from{text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;line-height:1.55;
+    color:var(--ink);max-width:430px;margin:30px auto 4px;font-weight:500}
+
+  .divider{display:flex;align-items:center;gap:14px;margin:42px 6px 30px;color:var(--green)}
+  .divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+  .divider .label{color:var(--green);white-space:nowrap}
+
+  .slot{background:var(--paper);border:1px solid var(--line);padding:22px 22px 20px;margin-bottom:18px;position:relative}
+  .slot .time{color:var(--gold);margin-bottom:9px;display:block}
+  .slot h3{font-family:'Cormorant Garamond',serif;font-size:1.85rem;color:var(--green);font-weight:600;line-height:1.05}
+  .slot .where{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--ink);margin-top:3px}
+  .slot p{font-size:.92rem;font-weight:300;line-height:1.55;margin-top:10px;color:#4a4d42}
+  .slot .num{position:absolute;top:16px;right:20px;font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--line);font-weight:600;line-height:1}
+  .sweet{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .sweet .opt{font-family:'Cormorant Garamond',serif;font-size:1.12rem;color:var(--ink)}
+  .sweet .opt span{color:#6a6d61;font-family:'Jost';font-weight:300;font-size:.8rem}
+
+  /* GAME */
+  .game{background:var(--green);border:1px solid var(--green-deep);padding:18px;color:var(--ivory);box-shadow:0 14px 30px rgba(19,39,28,.22)}
+  .game .g-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .game .g-top .label{color:var(--gold-lt)}
+  .game .g-score{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold-lt);font-weight:600}
+  .game .g-score b{color:var(--ivory)}
+  .wrap{position:relative;width:100%}
+  #court{display:block;width:100%;height:auto;border:1px solid rgba(216,182,88,.35);touch-action:none;border-radius:2px;background:#2E5A3E}
+  .g-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(19,39,28,.66);padding:24px}
+  .g-msg.hide{display:none}
+  .g-msg h4{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--ivory);font-weight:600;margin-bottom:6px;line-height:1.05}
+  .g-msg p{font-size:.85rem;font-weight:300;color:rgba(244,239,228,.85);max-width:270px;margin-bottom:16px;line-height:1.5}
+  .g-btn{appearance:none;border:1px solid var(--gold-lt);background:var(--gold-lt);color:var(--green-deep);
+    font-family:'Jost';text-transform:uppercase;letter-spacing:.24em;font-size:.7rem;padding:13px 26px;border-radius:2px;cursor:pointer;transition:transform .18s ease,opacity .3s}
+  .g-btn:hover,.g-btn:focus-visible{opacity:.88;outline:none}
+  .g-btn:active{transform:scale(.96)}
+  .g-hint{text-align:center;font-size:.72rem;font-weight:300;color:rgba(244,239,228,.7);margin-top:10px;letter-spacing:.02em}
+  .skip{display:block;margin:14px auto 0;background:none;border:0;color:var(--gold);font-family:'Jost';
+    text-transform:uppercase;letter-spacing:.2em;font-size:.6rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+  /* FINALE */
+  .finale{text-align:center;margin-top:46px}
+  .finale .gsm{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.5rem;color:var(--green);margin-bottom:6px}
+  .wish{max-height:0;overflow:hidden;opacity:0;transition:max-height .7s ease,opacity .7s ease .2s;margin-top:0}
+  .wish.show{max-height:760px;opacity:1;margin-top:24px}
+  .wish p{font-family:'Cormorant Garamond',serif;font-size:1.22rem;line-height:1.6;color:var(--ink);max-width:440px;margin:0 auto 14px;font-weight:500}
+  .wish .sig{font-family:'Pinyon Script',cursive;font-size:2.4rem;color:var(--clay);line-height:1}
+
+  .foot{text-align:center;margin-top:54px;color:var(--green)}
+  .foot .crest-sm{width:34px;height:34px;margin:0 auto 12px;color:var(--gold);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%}
+  .foot .crest-sm svg{width:18px;height:18px}
+  .foot .label{color:#8a8d80}
+
+  .conf{position:fixed;top:-20px;width:9px;height:14px;z-index:55;pointer-events:none;opacity:.95}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:opacity .2s ease!important}
+    #gate{transition:opacity .3s ease,visibility .3s ease}
+  }
+  @media (max-width:420px){ .plaque{padding:46px 22px 40px} }
+</style>
+</head>
+<body>
+
+  <div id="gate">
+    <div class="plaque">
+      <div class="crest" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+          <circle cx="12" cy="9" r="6.2"/><path d="M12 15.2V22"/><path d="M9 22h6"/>
+          <path d="M7.5 5.4C9.2 8 14.8 8 16.5 5.4M5.9 9h12.2M7.5 12.6C9.2 10 14.8 10 16.5 12.6"/>
+        </svg>
+      </div>
+      <p class="label est">Members Only · Est. 2026</p>
+      <h1 class="serif">The Court</h1>
+      <p class="script sub">Exclusive Tennis Club</p>
+      <p class="invite">A private invitation has been reserved in the name of Farras.</p>
+      <button class="enter" id="enterBtn">Press to enter</button>
+    </div>
+  </div>
+
+  <main id="programme">
+    <div class="topbar">
+      <div class="crest-sm" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+          <circle cx="12" cy="9" r="6.2"/><path d="M12 15.2V22"/><path d="M9 22h6"/>
+          <path d="M7.5 5.4C9.2 8 14.8 8 16.5 5.4M5.9 9h12.2M7.5 12.6C9.2 10 14.8 10 16.5 12.6"/>
+        </svg>
+      </div>
+      <p class="label club">The Court · Exclusive Tennis Club</p>
+    </div>
+
+    <div class="hero">
+      <p class="serif greet" style="font-size:1.5rem;font-style:italic">Happy Birthday,</p>
+      <span class="serif name">Farras</span>
+      <h2 class="serif">Twenty&nbsp;Three</h2>
+    </div>
+
+    <div class="board" role="img" aria-label="Scoreboard: Farras, twenty three">
+      <p class="cap label">Centre Court · Match of the Day</p>
+      <div class="row"><span class="pl"><span class="dot"></span>Farras</span><span class="score">23</span></div>
+      <div class="row"><span class="pl" style="opacity:.7"><span class="dot" style="background:var(--gold-lt)"></span>Last Year</span><span class="score" style="color:rgba(244,239,228,.55)">22</span></div>
+    </div>
+
+    <p class="from">A new set begins. Here's the programme for your day — game, set, and a very happy birthday.</p>
+
+    <div class="divider"><span class="label">The Day's Programme</span></div>
+
+    <section class="slot">
+      <span class="num serif">01</span>
+      <span class="label time">12:00 — 14:00 · Saturday</span>
+      <h3 class="serif">The Match</h3>
+      <p class="where serif">Gandaria Court Arena</p>
+      <p>Two hours on court. Rackets, fresh balls, and bragging rights on the line. Warm up well — there's a long day ahead, champion.</p>
+    </section>
+
+    <section class="slot">
+      <span class="num serif">02</span>
+      <span class="label time">≈ 14:30 · Post-Match</span>
+      <h3 class="serif">The Clubhouse Lunch</h3>
+      <p class="where serif">Winner's choice</p>
+      <p>You earned it on court — so you call it. Wherever sounds good when we're done.</p>
+    </section>
+
+    <section class="slot">
+      <span class="num serif">03</span>
+      <span class="label time">To Finish</span>
+      <h3 class="serif">Sweet, Set &amp; Match</h3>
+      <p class="where serif">Dessert on me</p>
+      <p>The proper way to close a winning day — somewhere sweet, candle optional but encouraged.</p>
+    </section>
+
+    <div class="divider"><span class="label">One More Set</span></div>
+
+    <section class="game">
+      <div class="g-top">
+        <span class="label">Rally to Twenty-Three</span>
+        <span class="g-score"><b id="gScore">0</b> / 23</span>
+      </div>
+      <div class="wrap">
+        <canvas id="court" width="600" height="720" aria-label="Tennis rally mini-game"></canvas>
+        <div class="g-msg" id="gMsg">
+          <h4 class="serif" id="gTitle">Match Point Awaits</h4>
+          <p id="gText">Keep the ball alive. Slide your racket to return 23 shots and win the set.</p>
+          <button class="g-btn" id="gStart">Start the rally</button>
+        </div>
+      </div>
+      <p class="g-hint">Slide your finger (or move your mouse) to swing the racket.</p>
+      <button class="skip" id="skip">Skip the match — open my wish</button>
+    </section>
+
+    <div class="finale">
+      <p class="gsm">Game · Set · Match</p>
+      <div class="wish" id="wish">
+        <p>Happy 23rd, ugwy.</p>
+        <p>Some years test you more quietly than others, and this one tested you a lot. You kept going anyway — at your own pace, in your own way, never letting it dim the person you are. I'm so proud of you. More than you know.</p>
+        <p>My wish for 23 is simple: that it's kinder than the last, that everything you pour out comes back to you, and that this is the year things finally click into place.</p>
+        <p>And whatever this year brings, I'll be right here — on the other side of the net, every single time. You never have to play a point alone.</p>
+        <p>This is just the opening serve. The rest is in my letter, in my handwriting, only for you.</p>
+        <p>Happy birthday, ugwy. I'm so glad it's you.</p>
+        <p class="sig">mawiya</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="crest-sm" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+          <circle cx="12" cy="9" r="6.2"/><path d="M12 15.2V22"/><path d="M9 22h6"/>
+        </svg>
+      </div>
+      <p class="label">The Court · For Farras · 2026</p>
+    </div>
+  </main>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var gate=document.getElementById('gate'), prog=document.getElementById('programme');
+
+  document.getElementById('enterBtn').addEventListener('click', function(){
+    gate.classList.add('open'); prog.classList.add('show');
+    setTimeout(function(){ window.scrollTo({top:0}); }, 50);
+  });
+
+  /* ---------- GAME ---------- */
+  var canvas=document.getElementById('court'), ctx=canvas.getContext('2d');
+  var W=600,H=720;
+  var paddleY=H-46, pw=120, ph=16, px=W/2, r=12;
+  var ball={x:W/2,y:150,vx:0,vy:0};
+  var speed=5.2, speedCap=9.2, score=0, target=23;
+  var running=false, waiting=false, won=false;
+
+  var msg=document.getElementById('gMsg'), gTitle=document.getElementById('gTitle'),
+      gText=document.getElementById('gText'), gStart=document.getElementById('gStart'),
+      gScore=document.getElementById('gScore');
+
+  function showMsg(t,p,btn){ gTitle.textContent=t; gText.textContent=p; gStart.textContent=btn; msg.classList.remove('hide'); }
+  function hideMsg(){ msg.classList.add('hide'); }
+
+  function resetBall(){
+    ball.x=W/2; ball.y=150;
+    var ang=(Math.random()*0.5-0.25);
+    ball.vx=Math.sin(ang)*speed;
+    ball.vy=Math.abs(Math.cos(ang)*speed);
+  }
+
+  function setPaddle(clientX){
+    var rect=canvas.getBoundingClientRect();
+    var rel=(clientX-rect.left)/rect.width*W;
+    px=Math.max(pw/2, Math.min(W-pw/2, rel));
+  }
+  canvas.addEventListener('pointermove', function(e){ setPaddle(e.clientX); });
+  canvas.addEventListener('pointerdown', function(e){ setPaddle(e.clientX); });
+  window.addEventListener('keydown', function(e){
+    if(e.key==='ArrowLeft'){ px=Math.max(pw/2,px-36); }
+    if(e.key==='ArrowRight'){ px=Math.min(W-pw/2,px+36); }
+  });
+
+  gStart.addEventListener('click', function(){
+    if(won){ revealWish(); return; }
+    waiting=false; hideMsg(); resetBall(); running=true;
+  });
+  document.getElementById('skip').addEventListener('click', function(){ confetti(); revealWish(); });
+
+  function update(){
+    ball.x+=ball.vx; ball.y+=ball.vy;
+    if(ball.x<r){ ball.x=r; ball.vx=Math.abs(ball.vx); }
+    if(ball.x>W-r){ ball.x=W-r; ball.vx=-Math.abs(ball.vx); }
+    if(ball.y<r){ ball.y=r; ball.vy=Math.abs(ball.vy); }
+
+    if(ball.vy>0 && ball.y+r>=paddleY && ball.y+r<=paddleY+ph+20){
+      if(ball.x>=px-pw/2-r && ball.x<=px+pw/2+r){
+        score++; gScore.textContent=score;
+        if(speed<speedCap) speed*=1.04;
+        var off=(ball.x-px)/(pw/2); off=Math.max(-1,Math.min(1,off));
+        ball.vx=off*speed*0.78;
+        var min=speed*0.45;
+        var vy2=Math.sqrt(Math.max(speed*speed-ball.vx*ball.vx, min*min));
+        ball.vy=-vy2; ball.y=paddleY-r-1;
+        if(score>=target){ win(); }
+      }
+    }
+    if(ball.y-r>H && !waiting && !won){
+      waiting=true; running=false;
+      showMsg('Let!', 'So close — but the rally lives on. Your score holds at '+score+'. Back to the baseline?', 'Resume rally');
+    }
+  }
+
+  function rr(x,y,w,h,rad){ ctx.beginPath(); ctx.moveTo(x+rad,y);
+    ctx.arcTo(x+w,y,x+w,y+h,rad); ctx.arcTo(x+w,y+h,x,y+h,rad);
+    ctx.arcTo(x,y+h,x,y,rad); ctx.arcTo(x,y,x+w,y,rad); ctx.closePath(); }
+
+  function draw(){
+    ctx.fillStyle='#2E5A3E'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(244,239,228,.6)'; ctx.lineWidth=3;
+    ctx.strokeRect(22,22,W-44,H-44);
+    ctx.setLineDash([10,12]);
+    ctx.beginPath(); ctx.moveTo(22,H*0.34); ctx.lineTo(W-22,H*0.34); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(W/2,22); ctx.lineTo(W/2,paddleY-26); ctx.stroke();
+    /* racket */
+    ctx.fillStyle='#F4EFE4'; rr(px-pw/2,paddleY,pw,ph,8); ctx.fill();
+    ctx.fillStyle='#B7902F'; ctx.fillRect(px-pw/2,paddleY,pw,3);
+    /* ball */
+    var g=ctx.createRadialGradient(ball.x-4,ball.y-4,2,ball.x,ball.y,r);
+    g.addColorStop(0,'#e9f08a'); g.addColorStop(1,'#bccb47');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(ball.x,ball.y,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.arc(ball.x-2,ball.y,r-2,-0.6,0.9); ctx.stroke();
+  }
+
+  function loop(){ if(running) update(); draw(); requestAnimationFrame(loop); }
+  draw(); requestAnimationFrame(loop);
+
+  function win(){
+    running=false; won=true; gScore.textContent=target;
+    showMsg('Game, Set, Match!', 'Twenty-three returns, clean. The set is yours, Farras.', 'Open my wish');
+    confetti();
+  }
+
+  function revealWish(){
+    document.getElementById('wish').classList.add('show');
+    setTimeout(function(){ document.getElementById('wish').scrollIntoView({behavior:'smooth',block:'center'}); }, 160);
+  }
+
+  function confetti(){
+    if(reduce) return;
+    var colors=['#1C3A2A','#B7902F','#D8B658','#FBF8F1','#B0744C'];
+    for(var i=0;i<72;i++){
+      (function(){
+        var c=document.createElement('div'); c.className='conf';
+        c.style.left=Math.random()*100+'vw';
+        c.style.background=colors[Math.floor(Math.random()*colors.length)];
+        c.style.transform='rotate('+Math.random()*360+'deg)';
+        document.body.appendChild(c);
+        var dur=2600+Math.random()*1800;
+        c.animate([{transform:'translateY(0) rotate(0deg)',opacity:1},
+          {transform:'translateY(105vh) rotate('+(360+Math.random()*540)+'deg)',opacity:.9}],
+          {duration:dur,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'});
+        setTimeout(function(){ c.remove(); }, dur+60);
+      })();
+    }
+  }
+})();
+</script>
+</body>
+</html>
